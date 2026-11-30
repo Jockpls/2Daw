@@ -50,11 +50,10 @@ class Registro{
         return $this->datos[$clave] ?? null;
     }
 
-    //public function __set_state(array $datos): self{
-    //    $obj = new self();
-//
-//
-    //}
+    public static function __set_state(array $Registro): self{ //Se llama con var_export y crea un fichero en el que se vuelca el objeto com un array asociativo
+        echo "__set_state: <br>";
+        return new self($Registro);
+    }
 
 
 }
