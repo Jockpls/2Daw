@@ -35,7 +35,7 @@ class Reserva{
         return ['plazas' => $this->plazas, 'estado' => $this->estadoTemporal];
     }
 
-    public function __unserialize(array $data): void{ //unserialize recupera el objeto y lo devuelve como valro mixed
+    public function __unserialize(array $data): void{ //unserialize recupera el objeto y lo devuelve como valor mixed
         echo "→ PHP llama a __unserialize<br>"; //Unserialize recibe el objeto que recibe de __unserialize
         $this->plazas = $data['plazas']; // y rellena un objeto que php ha creado sin constructor
         $this->estadoTemporal = "restaurada";
