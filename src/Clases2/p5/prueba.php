@@ -9,6 +9,7 @@ try{
     $r2 = Registro::crear();
     $r2->tema = "  Gondolas    ";
     $r2->idioma = "    ";
+
 } catch(Exception $e){
     echo $e->getMessage() . "<br>";
 }

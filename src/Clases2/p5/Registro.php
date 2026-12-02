@@ -25,7 +25,7 @@ class Registro{
     public function __set(string $nombre, mixed $valor): void
     {
         if (!in_array($nombre, self::DATOS_PERMITIDOS, true)) {
-            throw new InvalidArgumentException("Faltan campos");
+            throw new InvalidArgumentException("Campos incorrectos");
         }
         if (!is_string($valor) || trim($valor) === "") {
             throw new InvalidArgumentException("No me seas pillín");
