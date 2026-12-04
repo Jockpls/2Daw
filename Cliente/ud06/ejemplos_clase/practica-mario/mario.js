@@ -208,8 +208,10 @@ async function cargarAventuras() {
             const boton = document.createElement("button");
             boton.textContent = "Eliminar";
             boton.classList.add("eliminar");
+            console.log("esto es una pista para el delete");
             
             //boton.addEventListener("Click", eliminarAventura);
+            //boton.addEventListener("Click", () => eliminarAventura(aventura)); //No puedo pasar una función con parametros peri sí un arrow function que recoja la funcion con parametro
             
             celdaBoton.append(boton);
             fila.append(mundo, heroes, enemigo, celdaBoton);
