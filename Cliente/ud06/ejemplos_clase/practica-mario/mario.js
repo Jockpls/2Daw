@@ -14,8 +14,8 @@ const selectPersonaje = document.querySelector("#seleccionarPersonaje");
 const botonAnadir = document.querySelector("#agregarPersonaje");
 const equipo = document.querySelector("#personajesSeleccionados");
 const table = document.querySelector("#tablaAventuras");
-const campoMundo = document.querySelector("#nombreMundo")
-
+const campoMundo = document.querySelector("#nombreMundo");
+const formulario = document.querySelector("#aventuraForm");
 
 
 
@@ -211,7 +211,7 @@ async function cargarAventuras() {
             console.log("esto es una pista para el delete");
             
             //boton.addEventListener("Click", eliminarAventura);
-            //boton.addEventListener("Click", () => eliminarAventura(aventura)); //No puedo pasar una función con parametros peri sí un arrow function que recoja la funcion con parametro
+            boton.addEventListener("click", () => eliminarAventura(aventura)); //No puedo pasar una función con parametros peri sí un arrow function que recoja la funcion con parametro
             
             celdaBoton.append(boton);
             fila.append(mundo, heroes, enemigo, celdaBoton);
@@ -229,6 +229,46 @@ async function cargarAventuras() {
 
 cargarAventuras();
 
+
+async function eliminarAventura(aventura) { //recibe todo el elemento
+        const respuestaBorrar = await Swal.fire({
+            icon: "warning",
+            title: "¿Seguro que quieres borrar la aventura?", 
+            text: `Se va a eliminar: ${aventura.nombreMundo}: ${aventura.heroe1} y ${aventura.heroe2} y ${aventura.enemigo}`,
+            showCancelButton: true,
+            confirmButtonText: "Sí, eliminar",
+            CancelButtonText: "Cancelar"
+        });
+        if(!respuestaBorrar.isConfirmed){
+            return;
+        }
+
+        try {
+            const respuesta = await fetch(`/api/mario/aventuras.php?id=${aventura.id}`, {
+                method: "DELETE"
+            })
+
+            const datos = respuesta.json();
+            if(!respuesta.ok){
+                throw new Error(datos.error);
+            }
+
+        Swal.fire({
+            icon: "success",
+            title: "Aventura eliminada :<", 
+            text: datos.mensaje
+        })
+
+        cargarAventuras();
+
+        } catch (error) {
+            Swal.fire({
+                icon: "error",
+                title: "No se ha podido borrar.", 
+                text: 'Algo habrás hecho'
+            })
+        }
+}
 
 //Vamos a iniciar una nueva aventura :3, guardar los datos del formuilario en la BBDD
 async function iniciarAventura(evento){
@@ -275,7 +315,13 @@ async function iniciarAventura(evento){
             title: "Aventura guardada!", 
             text: `${datos.nombreMundo}: ${datos.heroe1} y ${datos.heroe2} contra ${datos.enemigo}`,
         })
-
+    
+        formulario.reset();
+        cargarPersonajes();
+        heroe1 = null;
+        heroe2 = null;
+        enemigo = null;
+        pintarEquipo();
         cargarAventuras();
 
     } catch (error) {
@@ -286,8 +332,15 @@ async function iniciarAventura(evento){
         })
     }
 
+    formulario.reset();
+    cargarPersonajes();
+    heroe1 = null;
+    heroe2 = null;
+    enemigo = null;
+    pintarEquipo();
 }
 
-document.querySelector("#aventuraForm").addEventListener("submit", iniciarAventura);
 
-//Llamar a aventuras con DELETE
+formulario.addEventListener("submit", iniciarAventura);
+
+
