@@ -1,0 +1,40 @@
+BIBLIOTECA MVC · DWES · PHP 8.0 o posterior
+
+EJECUCIÓN
+Opción 1. Abre una terminal dentro de esta carpeta y ejecuta:
+    php -S localhost:8000
+Abre http://localhost:8000/index.php en el navegador.
+Detén el servidor con Ctrl+C. Necesitas PHP instalado y accesible como php.
+
+Opción 2. Copia la carpeta Biblioteca_MVC al directorio público de tu
+servidor local (por ejemplo, htdocs de XAMPP o /var/www/html de Apache).
+Arranca Apache con PHP y abre http://localhost/Biblioteca_MVC/index.php
+(adapta el puerto si tu servidor utiliza otro).
+No abras index.php haciendo doble clic: PHP necesita un servidor.
+
+No necesita MySQL, Composer, extensiones adicionales ni reglas .htaccess.
+Los datos son ficticios y están en datos/Catalogo.php. No hay altas ni préstamos.
+
+POR DÓNDE EMPEZAR
+Lee Guia_Biblioteca_MVC.pdf. Después sigue:
+index.php -> Controlador.php -> M_Libros.php -> Catalogo.php -> V_Libros.php.
+La autocarga carga clases bajo demanda; use solo permite referirse a su nombre.
+
+ENLACES DE PRUEBA (desde la dirección de index.php)
+?idp=libros                 Lista 4 libros.
+?idp=libros&q=PHP           Lista 2 libros.
+?idp=libro&id=2             Ficha con estado Prestado.
+?idp=libros&q=xyz           Lista vacía, sin error.
+?idp=libro&id=abc           Error 400.
+?idp=libro&id=999           Error 404.
+?idp=noexiste              Error 404.
+
+LIMITACIONES DIDÁCTICAS
+Se usa la implementación con parámetro idp de los apuntes, con selección
+explícita de modelos y vistas. No es la variante con rutas REST.
+Los modelos leen GET siguiendo esa primera implementación.
+La búsqueda usa stripos: no distingue mayúsculas ASCII, pero no normaliza
+tildes ni garantiza equivalencia entre letras acentuadas mayúsculas/minúsculas.
+El controlador trata los errores de selección y procesamiento anteriores a
+la salida. Un fallo de programación al renderizar una vista requiere depuración.
+Proyecto para demostración local, no una biblioteca de producción.
