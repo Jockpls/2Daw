@@ -5,13 +5,19 @@
 import Swal from "https://cdn.jsdelivr.net/npm/sweetalert2@11.26.24/+esm";
 
 
-const formulario = document.querySelector("#ronda");
 const selectPais = document.querySelector("#pais");
-const personaje = document.querySelector("#personaje");
-const comenzarCombate = document.querySelector("#comenzarCombate");
+const botonComenzarCombate = document.querySelector("#comenzarCombate");
 const combate = document.querySelector("#combate");
-//const  = document.querySelector("#");
-//const  = document.querySelector("#");
+const selectPersonaje = document.querySelector("#personaje");
+const imgJugador = document.querySelector("#imgJugador");
+const imgOponente = document.querySelector("#imgOponente");
+const nombreJugador = document.querySelector("#nombreJugador");
+const nombreOponente = document.querySelector("#nombreOponente");
+const formRonda = document.querySelector("#ronda");
+const seleccion = document.querySelector("#seleccion");
+const opcionesParidad = document.querySelector(".opciones-paridad");
+const campoNumero = document.querySelector("#numero");
+const tabla = document.querySelector("#tablaCombates");
 //const  = document.querySelector("#");
 //const  = document.querySelector("#");
 //const  = document.querySelector("#");
@@ -55,3 +61,181 @@ async function cargarPaises() {
 
 
 cargarPaises();
+
+//Vamos a cargar los personajes
+
+async function cargarPersonajes() {
+    //primero limpiamos Select
+    selectPersonaje.replaceChildren();
+
+
+    const primera = document.createElement("option");
+    primera.value = "";
+    primera.textContent = "Elige un personaje";
+    selectPersonaje.append(primera);
+
+    if(selectPais.value === ""){
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(`/api/torneo/personajes.php?pais_id=${selectPais.value}`);
+
+        const datos = await respuesta.json()
+        if(!respuesta.ok){
+            throw new Error(datos.error);
+        }
+
+        for(const personaje of datos){
+            const opcion = document.createElement("option");
+            opcion.value = personaje.id;
+            opcion.textContent = personaje.nombre;
+            selectPersonaje.append(opcion);
+        }
+
+    } catch (error) {
+            Swal.fire({
+                icon: "error",
+                title: "No se han podido cargar los personajes", 
+                text: error.message
+            })
+    }
+
+
+}
+
+selectPais.addEventListener("change", cargarPersonajes);
+
+
+async function comenzarCombate() {
+    if(selectPais.value === "" || selectPersonaje.value === ""){
+        Swal.fire({
+            icon: "error",
+            title: "Faltan campos por rellenar", 
+            text: "Debes elegir un país y un personaje"
+        })
+    }
+
+    //Necesitamos todos los personajes del torneo
+
+    try {
+        const respuesta = await fetch("/api/torneo/personajes.php");
+
+        const datos = await respuesta.json();
+        if(!respuesta.ok){
+            throw new Error(datos.error);
+            }
+        //Necesito el jugador completo
+        const idJugador = selectPersonaje.value;
+        jugador = datos.find( p => p.id === Number(idJugador))
+
+        //Vamos a escoger un personaje aleatorio como contrincante, exceptuando el ya elegido
+        const posibles = datos.filter( p => p.id !== Number(idJugador));
+        
+        //Me quedo con una posicion al azar entre 0 y el tamaño de posibles
+        const posicion = Math.floor(Math.random() * posibles.length)
+        oponente = posibles[posicion]
+        
+        mostrarCombate();
+
+    } catch (error) {
+        Swal.fire({
+            icon: "error",
+            title: "No se han podido cargar los personajes", 
+            text: error.message
+        })
+    }
+}
+
+function mostrarCombate() {
+    //Imagen y nombre de los dos    
+    imgJugador.src = `img/${jugador.imagen}`;
+    imgJugador.alt = jugador.nombre;
+    nombreJugador.textContent = jugador.nombre;
+
+    imgOponente.src = `img/${oponente.imagen}`;
+    imgOponente.alt = oponente.nombre;
+    nombreOponente.textContent = oponente.nombre;
+
+    //Mostramos el formulario para la jugada
+    formRonda.classList.remove("oculto");
+    seleccion.classList.add("oculto");
+    combate.classList.remove("oculto");
+
+}
+
+botonComenzarCombate.addEventListener("click", comenzarCombate);
+
+
+function jugarRonda(evento){ //Sin terminar de comprobar formulario
+    evento.preventDefault();
+
+    //Está marcado un radio button
+    const marcado = document.querySelector('input[name="eleccion"]:checked');
+    const jugada = marcado.value; //O pares o nones
+    const numero = Number(campoNumero.value);
+
+    const numeroOponente = Math.floor(Math.random() * 5) + 1; //Numero aleatorio entre 1 y 5
+    const suma = numero + numeroOponente;
+    let paridad = "";
+    
+    if (suma%2 === 0){
+        paridad = "pares";
+    } else {
+        paridad = "nones";
+    }
+
+    if (paridad === jugada){
+        rondasJugador++;
+        alert("Gana jugador")
+    } else {
+        rondasOponente++;
+        alert("Gana el Oponente")
+    }
+
+
+}
+
+//Vamos a definir el boton del formulario
+formRonda.addEventListener("submit", jugarRonda);
+
+
+
+async function cargarHistorial() {
+    try {
+        const respuesta = await fetch("/api/torneo/combates.php");
+
+        const datos = await respuesta.json();
+        if(!respuesta.ok){
+            throw new Error(datos.error);
+            }
+        
+        //borramos de la tabla lo que tenía antes
+        for (const fila of tabla.querySelectorAll("tr")){
+            fila.remove();
+        }
+        for (const partida of datos){
+            const fila = document.createElement("tr");
+            
+            const fecha = document.createElement("td");
+            fecha.textContent = combate.fecha;
+
+            const celdaJugador = document.createElement("td");
+            celdaGanador.textContent = combate.jugador;
+            
+            const celdaOponente = document.createElement("td");
+            celdaOponente.textContent = combate.oponente;
+            
+            const celdaGanador = document.createElement("td");
+            celdaGanador.textConten = combate.ganador;
+            //const  = document.createElement("td");
+            //const  = document.createElement("td");
+            //const  = document.createElement("td");
+            //const  = document.createElement("td");
+        }
+
+    } catch (error) {
+        
+    }
+    
+}
