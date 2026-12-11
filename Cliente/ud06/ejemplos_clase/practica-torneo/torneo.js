@@ -18,12 +18,15 @@ const seleccion = document.querySelector("#seleccion");
 const opcionesParidad = document.querySelector(".opciones-paridad");
 const campoNumero = document.querySelector("#numero");
 const tabla = document.querySelector("#tablaCombates");
+const resultadoTexto = document.querySelector("#resultadoTexto");
+const marcador = document.querySelector("#marcador");
 //const  = document.querySelector("#");
 //const  = document.querySelector("#");
 //const  = document.querySelector("#");
 
 let jugador = null;
 let oponente = null;
+let ganador = null;
 
 let rondasJugador = 0;
 let rondasOponente = 0;
@@ -184,20 +187,63 @@ function jugarRonda(evento){ //Sin terminar de comprobar formulario
     } else {
         paridad = "nones";
     }
-
+    
     if (paridad === jugada){
         rondasJugador++;
-        alert("Gana jugador")
+        resultadoTexto.textContent = "Ha ganado el jugador";
     } else {
         rondasOponente++;
-        alert("Gana el Oponente")
+        resultadoTexto.textContent = "Ha ganado el oponente";
     }
+    marcador.textContent = `Jugador: ${rondasJugador} | Oponente: ${rondasOponente}`;
+    formRonda.reset();
 
-
+    if (rondasJugador === 2 ){
+        ganador = jugador;
+        terminarCombate();
+    } else if (rondasOponente === 2){
+        ganador = oponente;
+        terminarCombate();
+    }
 }
 
 //Vamos a definir el boton del formulario
 formRonda.addEventListener("submit", jugarRonda);
+
+function terminarCombate(){
+    formRonda.classList.add("oculto");
+    seleccion.classList.remove("oculto")
+    guardarCombate();
+}
+
+
+async function guardarCombate() {
+    try {
+        const respuesta = await fetch("/api/torneo/combates.php", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                jugador: jugador.nombre, 
+                oponente: oponente.nombre, 
+                ganador: ganador.nombre
+            })
+        })
+
+        const datos = await respuesta.json();
+        if (!respuesta.ok) {
+            throw new Error(datos.error);
+        }
+
+    } catch (error) {
+        Swal.fire({
+            icon: "error",
+            title: "No se ha podido guardar el combate", 
+            text: error.message
+        })
+    }
+
+    cargarHistorial();
+}
 
 
 
@@ -214,28 +260,47 @@ async function cargarHistorial() {
         for (const fila of tabla.querySelectorAll("tr")){
             fila.remove();
         }
-        for (const partida of datos){
+        for (const combate of datos){
             const fila = document.createElement("tr");
             
             const fecha = document.createElement("td");
             fecha.textContent = combate.fecha;
 
             const celdaJugador = document.createElement("td");
-            celdaGanador.textContent = combate.jugador;
+            celdaJugador.textContent = combate.jugador;
             
             const celdaOponente = document.createElement("td");
             celdaOponente.textContent = combate.oponente;
             
             const celdaGanador = document.createElement("td");
-            celdaGanador.textConten = combate.ganador;
-            //const  = document.createElement("td");
-            //const  = document.createElement("td");
-            //const  = document.createElement("td");
-            //const  = document.createElement("td");
+            celdaGanador.textContent = combate.ganador;
+
+            const celdaRevancha = document.createElement("td");
+            const botonRevancha = document.createElement("button");
+            botonRevancha.textContent = "Revancha";
+            botonRevancha.classList.add("revancha");
+            botonRevancha.addEventListener("click", () => revancha(combate));
+            celdaRevancha.append(botonRevancha);
+
+            const celdaEliminar = document.createElement("td");
+            const botonEliminar = document.createElement("button");
+            botonEliminar.textContent = "Eliminar";
+            botonEliminar.addEventListener("click", () => eliminarCombate(combate));
+            celdaEliminar.append(botonEliminar);
+
+            fila.append(fecha, celdaJugador, celdaOponente, celdaGanador, celdaRevancha, celdaEliminar);
+            tabla.append(fila);
         }
 
     } catch (error) {
-        
+        Swal.fire({
+            icon: "error",
+            title: "No se han podido cargar los combates", 
+            text: error.message
+        })
     }
     
 }
+cargarHistorial();
+
+
