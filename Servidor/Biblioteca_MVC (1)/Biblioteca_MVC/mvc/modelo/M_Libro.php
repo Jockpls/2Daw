@@ -1,7 +1,7 @@
 <?php
 namespace mvc\modelo;
 
-use datos\CatalogoBiblioteca\CatalogoBiblioteca;
+use datos\Catalogo;
 use mvc\error\ErrorAplicacion;
 
 class M_Libro implements Modelo {
@@ -14,7 +14,7 @@ class M_Libro implements Modelo {
         if ($id === false) {
             throw new ErrorAplicacion('El identificador debe ser un entero positivo.', 400);
         }
-        $catalogo = new CatalogoBiblioteca();
+        $catalogo = new Catalogo();
         $libro = $catalogo->buscarPorId($id);
         if ($libro === null) {
             throw new ErrorAplicacion('No existe un libro con ese identificador.', 404);

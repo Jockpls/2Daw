@@ -1,5 +1,5 @@
 <?php
 namespace mvc\ControladorCatalogo;
 
-use CatalogoCursos;
+use datos\CatalogoCursos;
 
