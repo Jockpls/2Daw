@@ -27,6 +27,8 @@ const marcador = document.querySelector("#marcador");
 let jugador = null;
 let oponente = null;
 let ganador = null;
+let idRevancha = 0;
+let esRevancha = false;
 
 let rondasJugador = 0;
 let rondasOponente = 0;
@@ -35,6 +37,13 @@ let rondasOponente = 0;
 //Cargar países
 
 async function cargarPaises() {
+    selectPais.replaceChildren();
+    const primera = document.createElement("option");
+    primera.value = "";
+    primera.textContent = "Elige un país";
+
+    selectPais.append(primera);
+
     try {
         const respuesta = await fetch("/api/torneo/paises.php")
 
@@ -211,13 +220,42 @@ function jugarRonda(evento){ //Sin terminar de comprobar formulario
 formRonda.addEventListener("submit", jugarRonda);
 
 function terminarCombate(){
+    combate.classList.add("oculto");
     formRonda.classList.add("oculto");
     seleccion.classList.remove("oculto")
+    rondasJugador = 0;
+    rondasOponente = 0;
     guardarCombate();
+    cargarPaises();
+    cargarPersonajes();
 }
 
-
+//Guardará un combate sea uno nuevo o una revancha
 async function guardarCombate() {
+    if(esRevancha){
+        try {
+            const respuesta = await fetch(`/api/torneo/combates.php?id=${idRevancha}`, {
+                method: 'PUT',
+                headers: {"Content-Type": "application/json"},            
+                body: JSON.stringify({
+                    ganador: ganador.nombre //tiene que corresponder con lo que está esperando la API
+                    })
+            })
+                
+            const datos = await respuesta.json()
+            if (!respuesta.ok) {
+                throw new Error(datos.error);
+                }
+            
+            
+        } catch (error) {
+            Swal.fire({
+                icon: "error",
+                title: "No se ha podido guardar el combate", 
+                text: error.message
+            })
+        }
+    } else {
     try {
         const respuesta = await fetch("/api/torneo/combates.php", {
             method: "POST",
@@ -234,17 +272,84 @@ async function guardarCombate() {
             throw new Error(datos.error);
         }
 
-    } catch (error) {
-        Swal.fire({
-            icon: "error",
-            title: "No se ha podido guardar el combate", 
-            text: error.message
-        })
+        } catch (error) {
+            Swal.fire({
+                icon: "error",
+                title: "No se ha podido guardar el combate", 
+                text: error.message
+            })
+        }
     }
-
     cargarHistorial();
 }
 
+
+//Lo primero es recuperar los personajes al completo
+async function revancha(combate) {
+    try {
+        const respuesta = await fetch('/api/torneo/personajes.php')
+
+        const datos = await respuesta.json();
+        if (!respuesta.ok) {
+            throw new Error(datos.error);
+        }
+
+        jugador = datos.find((p) => p.nombre === combate.jugador)
+        oponente = datos.find((p) => p.nombre === combate.oponente)
+        
+        mostrarCombate();
+
+        esRevancha = true;
+        idRevancha = combate.id;
+
+    } catch (error) {
+        Swal.fire({
+            icon: "error",
+            title: "No se ha podido realizar la revancha", 
+            text: error.message
+        })
+    }
+}
+
+async function eliminarCombate(combate) {
+    const confirmar =  await Swal.fire
+        ({
+            icon: "warning",
+            title: "¿Eloiminar cmbate?", 
+            text: "¿Seguro que quieres eliminar este combate?",
+            showCancelButton: true,
+            confirmButtonText: "Sí, eliminar",
+            cancelButtonText: "Cancelar"
+        })
+    if(!confirmar.isConfirmed){
+            return;
+        }
+
+    try {
+        const respuesta = await fetch(`/api/torneo/combates.php?id=${combate.id}`, {
+            method: "DELETE"
+        })
+
+        const datos = await respuesta.json();
+        if (!respuesta.ok) {
+            throw new Error(datos.error);
+        }
+        
+        Swal.fire({
+            icon: "success",
+            title: "Eliminado", 
+            text: datos.mensaje
+        })
+        cargarHistorial();
+
+    } catch (error) {
+        Swal.fire({
+            icon: "error",
+            title: "No se ha podido eliminar el combate", 
+            text: error.message
+        })
+    }
+}
 
 
 async function cargarHistorial() {
