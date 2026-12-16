@@ -9,7 +9,7 @@ class V_Cursos extends Vista {
         $this->inicioHtml('Catalogo de Cursos');
         ?>
         <form action="index.php" method="GET">
-            <input type="hidden" name="idp" value="libros">
+            <input type="hidden" name="idp" value="cursos">
             <label for="q"> Buscar por título</label>
             <input id="q" name="q" type="search" value="<?= $this->escapar($datos["busqueda"]) ?>">
             <button type="submit">Buscar</button>

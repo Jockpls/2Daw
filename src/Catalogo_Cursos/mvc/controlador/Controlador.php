@@ -15,7 +15,7 @@ class Controlador {
                 header('Allow: GET');
                 throw new ErrorAplicacion("Solo se admite GET");
             }
-            $peticion = $_GET['idp'] ?? 'cursos';
+            $peticion = $_GET['idp'] ?? 'curso';
             if (!is_string($peticion)) {
                 throw new ErrorAplicacion("La peticion debe ser un texto");
             }

@@ -16,7 +16,7 @@ class M_Cursos implements Modelo {
         $catalogo = new CatalogoCursos();
         $cursos = [];
         foreach ($catalogo->todos() as $curso) {
-            if ($busqueda != '' || stripos($curso['titulo'], $busqueda) !== false) {
+            if ($busqueda === '' || stripos($curso['titulo'], $busqueda) !== false) {
                 $cursos[] = $curso;
             }
         }

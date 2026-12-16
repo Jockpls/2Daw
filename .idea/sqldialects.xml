@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/src/Biblioteca_MVC_MySQL/sql/biblioteca_mvc.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/src/Catalogo_Cursos_MySQL/datos/Catalogo.php" dialect="GenericSQL" />
+  </component>
+</project>

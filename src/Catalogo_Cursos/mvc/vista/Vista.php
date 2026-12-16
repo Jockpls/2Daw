@@ -21,7 +21,7 @@ abstract class Vista {
         </head>
     <body><main>
         <header><p>DWES · Ejemplo de PHP</p><h1>Catálogo de cursos</h1></header>
-        <nav><a href="index.php?idp=libros">Ver catálogo completo</a></nav>
+        <nav><a href="index.php?idp=cursos">Ver catálogo completo</a></nav>
         <h2><?= $this->escapar($titulo) ?></h2>
         <?php
     }

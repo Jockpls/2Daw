@@ -1,0 +1,76 @@
+BIBLIOTECA MVC CON MYSQL · DWES
+
+1. REQUISITOS
+PHP 8.0 o posterior con PDO y pdo_mysql, y un servidor MySQL iniciado.
+Puedes usar Apache con PHP (por ejemplo XAMPP) o el servidor integrado de PHP.
+No se necesita Composer ni configurar rutas REST.
+
+2. CREAR LA BASE DE DATOS
+En phpMyAdmin, abre Importar desde la página principal, selecciona
+sql/biblioteca_mvc.sql y ejecútalo. El usuario debe poder crear la base.
+También puedes importarlo desde una terminal dentro de esta carpeta:
+    mysql -u root -p < sql/biblioteca_mvc.sql
+El comando solicitará la contraseña del usuario MySQL.
+El SQL crea biblioteca_mvc, la tabla libros e inserta cuatro libros ficticios.
+Si lo vuelves a importar, no borra los datos ni duplica los cuatro identificadores.
+Si ya existe una base con ese nombre, comprueba que corresponde a este proyecto.
+
+3. CONFIGURAR LA CONEXIÓN
+Edita config/database.php y establece host, port, dbname, user y password.
+Los valores root y contraseña vacía son un ejemplo para el entorno local:
+debes ajustarlos a tu servidor. El fichero SQL no crea usuarios MySQL.
+Se utiliza 127.0.0.1 y el puerto 3306 para conectar por TCP.
+
+4. ARRANCAR
+Desde la carpeta Biblioteca_MVC_MySQL:
+    php -S localhost:8000
+Abre http://localhost:8000/index.php; Ctrl+C detiene el servidor.
+Con Apache, copia esta carpeta al directorio público (htdocs o /var/www/html)
+y abre http://localhost/Biblioteca_MVC_MySQL/index.php (ajusta el puerto).
+MySQL debe seguir iniciado. No abras los PHP con doble clic.
+
+5. QUÉ HA CAMBIADO
+config/database.php: configuración editable de la conexión.
+datos/Conexion.php: crea el objeto PDO para MySQL y activa excepciones,
+resultados asociativos y consultas preparadas nativas.
+datos/Catalogo.php: obtiene el listado con SELECT y la ficha mediante una
+consulta preparada con :id; convierte id a entero y disponible a booleano.
+sql/biblioteca_mvc.sql: estructura y datos iniciales.
+Los modelos, las vistas y el controlador conservan su funcionamiento.
+La búsqueda sigue filtrando en M_Libros con stripos; ahora el listado procede
+de MySQL. Es una decisión para mantener este ejemplo pequeño; en catálogos
+grandes conviene trasladar el filtrado y la paginación a consultas SQL.
+
+6. RECORRIDO DE UNA PETICIÓN
+index.php -> Controlador -> M_Libro -> Catalogo -> Conexion/PDO -> MySQL
+El libro vuelve al modelo, después al controlador y finalmente a V_Libro,
+que genera HTML. La vista no conoce las credenciales ni escribe SQL.
+Una PDOException llega al controlador: registra los detalles técnicos y
+responde con estado 500 y un mensaje genérico, sin mostrar la contraseña.
+
+7. COMPROBACIONES (con los datos recién importados)
+index.php                         Cuatro libros.
+index.php?idp=libros&q=PHP         Dos libros.
+index.php?idp=libro&id=2           Estado Prestado.
+index.php?idp=libros&q=xyz         Lista vacía válida.
+index.php?idp=libro&id=abc         Error 400.
+index.php?idp=libro&id=999         Error 404.
+index.php?idp=noexiste             Error 404.
+Modifica un título en phpMyAdmin y recarga el catálogo: verás el cambio.
+
+8. SI NO CONECTA
+Revisa el registro de Apache/PHP o la terminal del servidor integrado.
+'could not find driver': habilita pdo_mysql en el PHP que sirve la web y
+reinicia ese servidor. PHP de terminal y PHP de Apache pueden ser distintos.
+'Access denied': revisa usuario, contraseña y permisos en MySQL.
+'Unknown database': importa el SQL y comprueba dbname.
+'Connection refused': inicia MySQL y revisa host/puerto.
+
+9. PRÁCTICA BREVE
+Añade un quinto libro desde phpMyAdmin y comprueba listado y ficha sin
+modificar PHP. Cambia disponible de 1 a 0 y observa el resultado.
+Explica por qué buscarPorId usa una consulta preparada y por qué las vistas
+siguen escapando HTML aunque ahora los textos procedan de una base de datos.
+
+Proyecto de demostración local, solo de consulta. La búsqueda mantiene las
+limitaciones de stripos con letras acentuadas. No incluye altas ni préstamos.

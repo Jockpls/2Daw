@@ -1,8 +1,11 @@
 
 services:
-  # Servidor Web y PHP
   web:
-    image: php:8.2-apache
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM php:8.2-apache
+        RUN docker-php-ext-install pdo_mysql
     container_name: dwes_servidor
     ports:
       - "8080:80"
