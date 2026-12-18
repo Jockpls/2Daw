@@ -6,7 +6,7 @@ use PDO;
 class Catalogo {
     private PDO $conexion;
 
-    public function __construct($conexion) {
+    public function __construct() {
         $this->conexion = Conexion::crear();
     }
 
@@ -22,9 +22,12 @@ class Catalogo {
     }
 
     public function buscarPorId(int $id): ?array {
-        $sql = "SELECT * FROM Catalogo WHERE id = $id";
+        $sql = "SELECT * FROM Catalogo WHERE id = :id";
         $consulta = $this->conexion->prepare($sql);
-
+        $consulta->bindValue(':id', $id, PDO::PARAM_INT);
+        $consulta->execute();
+        $fila=$consulta->fetch();
+        return $fila === false ? null : $this->convertirTipos($fila);
     }
 
     private function convertirTipos(array $fila): array {

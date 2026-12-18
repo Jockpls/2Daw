@@ -409,3 +409,14 @@ async function cargarHistorial() {
 cargarHistorial();
 
 
+//try {
+//    const respuesta = await fetch();
+//    const datos = await respuesta.json();
+//
+//    if(!respuesta.ok){
+//        throw new Error(datos.error);
+//        
+//    }
+//} catch (error) {
+//    
+//}
